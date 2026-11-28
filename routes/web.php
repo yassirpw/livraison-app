@@ -16,3 +16,6 @@ Route::post('/connexion', [PublicController::class, 'login']);
 
 // Déconnexion
 Route::post('/deconnexion', [PublicController::class, 'logout']);
+
+//suivi de colis
+Route::get('/suivi', [PublicController::class, 'suivi']);

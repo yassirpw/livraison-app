@@ -79,4 +79,15 @@ class PublicController extends Controller
         
         return redirect('/')->with('success', 'Vous êtes déconnecté.');
     }
+    
+    //Méthode pour le suivi de colis
+       public function suivi(Request $request)
+    {
+        $numero = $request->input('numero');
+        
+        // On cherche le colis dans la base de données grâce à son numéro de suivi
+        $colis = \App\Models\Colis::where('numero_suivi', $numero)->first();
+
+        return view('suivi', ['numero' => $numero, 'colis' => $colis]);
+    }
 }

@@ -98,10 +98,10 @@
         <p>Votre solution simple pour suivre vos colis.</p>
 
         <!-- Le rectangle de suivi de colis -->
-        <div class="suivi-box">
-            <input type="text" placeholder="Numéro de colis">
-            <button type="button">Suivre</button>
-        </div>
+    <form action="/suivi" method="GET" class="suivi-box">
+        <input type="text" name="numero" placeholder="Numéro de colis" required>
+        <button type="submit">Suivre</button>
+    </form>
 
         <!-- Les 3 boutons -->
         <div class="espaces">
