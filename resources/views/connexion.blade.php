@@ -3,39 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connexion - Nexa</title>
-    <style>
-        body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f7fafc; margin: 0; }
-        .form-container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 300px; }
-        h2 { text-align: center; color: #2d3748; margin-bottom: 20px; }
-        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #cbd5e0; border-radius: 4px; box-sizing: border-box; }
-        button { width: 100%; padding: 10px; background-color: #3182ce; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
-        button:hover { background-color: #2b6cb0; }
-        .links { text-align: center; margin-top: 15px; font-size: 14px; }
-        .links a { color: #38a169; text-decoration: none; }
-    </style>
+    <title>NEXA - Connexion</title>
+    
+    <!-- On lie UNIQUEMENT le CSS de la connexion -->
+    <link rel="stylesheet" href="{{ asset('css/connexion.css') }}">
 </head>
 <body>
-    <div class="form-container">
-        <h2>Connexion</h2>
-                @if ($errors->any())
-            <div style="color: red; margin-bottom: 15px; font-size: 14px;">
-                <ul style="padding-left: 20px;">
+
+    <!-- La classe "login" est très importante ici, c'est elle qui déclenche le fond bleu -->
+    <div class="login">
+        
+        <h1>NEXA</h1>
+        <h2>Espace Client</h2>
+        <p>Connectez-vous pour suivre vos colis</p>
+
+        <!-- Affichage des erreurs de connexion -->
+        @if ($errors->any())
+            <div style="color: #e53e3e; background: #fff5f5; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 14px; text-align: left;">
+                <ul style="margin: 0; padding-left: 20px;">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
             </div>
         @endif
+
         <form action="/connexion" method="POST">
             @csrf
-            <input type="email" name="email" placeholder="Adresse Email" required>
-            <input type="password" name="password" placeholder="Mot de passe" required>
+
+            <label for="email">Adresse e-mail</label>
+            <input type="email" name="email" id="email" placeholder="exemple@gmail.com" required>
+
+            <label for="password">Mot de passe</label>
+            <input type="password" name="password" id="password" placeholder="Votre mot de passe" required>
+
             <button type="submit">Se connecter</button>
         </form>
-        <div class="links">
-            Pas encore de compte ? <a href="/inscription">S'inscrire</a>
-        </div>
+
+        <!-- Lien vers l'inscription -->
+        <a href="/inscription">Pas encore de compte ? Devenir client</a>
+        
+        <br><br>
+        <!-- Lien pour retourner à l'accueil -->
+        <a href="/" style="color: #777; font-size: 12px;">← Retour à l'accueil</a>
+
     </div>
+
 </body>
 </html>

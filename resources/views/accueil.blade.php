@@ -109,7 +109,7 @@
             @guest
                 <a href="/inscription" class="btn-espace btn-devenir-client">Devenir client</a>
                 <a href="/connexion" class="btn-espace btn-espace-client">Espace client</a>
-                <a href="/connexion" class="btn-espace btn-espace-employeur">Espace employeurs</a>
+                <a href="/admin/connexion" class="btn-espace btn-espace-employeur">Espace employeurs</a>
             @endguest
 
             <!-- Si l'utilisateur EST connecté -->

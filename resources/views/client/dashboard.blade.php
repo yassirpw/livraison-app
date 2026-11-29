@@ -31,7 +31,7 @@
     <div class="container">
         <h2>Mes Colis</h2>
         
-        <a href="#" class="btn-ajouter">+ Créer un nouveau colis</a>
+        <a href="/client/colis/creer" class="btn-ajouter">+ Créer un nouveau colis</a>
 
         <table>
             <thead>

@@ -1,0 +1,246 @@
+
+/* ============================= */
+/* DESIGN GENERAL */
+/* ============================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    background: #f4f6fa;
+    color: #202b3c;
+}
+
+/* ============================= */
+/* PAGE D'ACCUEIL */
+/* ============================= */
+
+.accueil {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #101d35, #263d5d);
+    color: white;
+    padding: 35px 7%;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Logo */
+
+.logo {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 5px;
+    color: #f4c44e;
+}
+
+/* Contenu principal */
+
+.contenu {
+    max-width: 850px;
+    margin: 120px auto 0;
+    text-align: center;
+    padding: 45px 25px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+}
+
+.contenu h2 {
+    font-size: 38px;
+    margin-bottom: 15px;
+}
+
+.contenu p {
+    color: #d0d8e5;
+    font-size: 17px;
+    margin-bottom: 30px;
+}
+
+
+
+/* Boutons des espaces */
+
+.boutons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    text-decoration: none;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.5);
+    padding: 17px 35px;
+    border-radius: 9px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: #f4c44e;
+    color: #17243a;
+    border-color: #f4c44e;
+    transform: translateY(-4px);
+}
+
+/* ============================= */
+/* ESPACE CLIENT ET EMPLOYE */
+/* ============================= */
+
+body:has(.login) {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #101d35, #314b6d);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+}
+
+/* Carte de connexion */
+
+.login {
+    background: white;
+    width: 440px;
+    max-width: 100%;
+    padding: 45px 40px;
+    text-align: center;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.25);
+    animation: apparition 0.7s ease;
+}
+
+@keyframes apparition {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login h1 {
+    font-size: 36px;
+    letter-spacing: 5px;
+    color: #d5a72e;
+    margin-bottom: 15px;
+}
+
+.login h2 {
+    color: #171a43;
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.login p {
+    color: #777;
+    font-size: 14px;
+    margin: 15px 0;
+}
+
+/* Formulaire */
+
+.login form {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    margin-top: 25px;
+}
+
+.login label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #26364d;
+    margin: 12px 0 5px;
+}
+
+.login input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dce1e9;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.login input:focus {
+    border-color: #d5a72e;
+    box-shadow: 0 0 5px rgba(213,167,46,0.3);
+}
+
+/* Bouton connexion */
+
+.login button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 15px;
+    background: #172943;
+    color: white;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.login button:hover {
+    background: #d5a72e;
+    color: #172943;
+}
+
+/* Liens */
+
+.login a {
+    display: inline-block;
+    color: #b58b20;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+.login a:hover {
+    color: #172943;
+    text-decoration: underline;
+}
+
+/* ============================= */
+/* RESPONSIVE - TELEPHONE */
+/* ============================= */
+
+@media (max-width: 600px) {
+
+    .contenu {
+        margin-top: 70px;
+        padding: 30px 15px;
+    }
+
+    .contenu h2 {
+        font-size: 27px;
+    }
+
+    .logo {
+        font-size: 30px;
+    }
+
+    .login {
+        padding: 35px 25px;
+    }
+
+    .suivi input {
+        width: 100%;
+    }
+
+    .boutons {
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+    }
+}
