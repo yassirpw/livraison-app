@@ -26,28 +26,43 @@ class PublicController extends Controller
 
     // Méthode pour traiter l'inscription
     public function store(Request $request)
-    {
-        // 1. Validation des données
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8',
-        ]);
-    
-        // 2. Création de l'utilisateur
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => 'client',
-        ]);
+{
+    // 1. Validation
+    $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|string|email|max:255|unique:users',
+        'telephone' => 'required|string|max:20',
+        'adresse' => 'required|string|max:255',
+        'ville' => 'required|string|max:255',
+        'cin' => 'required|string|max:20',
+        'cin_photo' => 'required|image|mimes:jpeg,png,jpg|max:2048', // Validation de l'image
+        'password' => 'required|string|min:8|confirmed', // 'confirmed' vérifie password_confirmation
+    ]);
 
-        // 3. Connexion automatique
-        Auth::login($user);
-
-        // 4. Redirection
-        return redirect('/')->with('success', 'Compte créé avec succès !');
+    // 2. Gérer l'upload de l'image
+    $photoPath = null;
+    if ($request->hasFile('cin_photo')) {
+        // Enregistre l'image dans le dossier storage/app/public/cin
+        $photoPath = $request->file('cin_photo')->store('cin', 'public');
     }
+
+    // 3. Créer l'utilisateur
+    $user = User::create([
+        'name' => $request->name,
+        'email' => $request->email,
+        'telephone' => $request->telephone,
+        'adresse' => $request->adresse,
+        'ville' => $request->ville,
+        'cin' => $request->cin,
+        'cin_photo' => $photoPath,
+        'password' => Hash::make($request->password),
+        'role' => 'client',
+    ]);
+
+    // 4. Connexion et redirection
+    Auth::login($user);
+    return redirect('/')->with('success', 'Compte créé avec succès !');
+}
 
     // Méthode pour traiter la connexion 
     public function login(Request $request)
@@ -61,7 +76,9 @@ class PublicController extends Controller
         // 2. Tenter de connecter l'utilisateur
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect('/')->with('success', 'Vous êtes connecté !');
+            // Si c'est un admin, on le redirige vers l'espace admin (plus tard)
+            // Sinon, on le redirige vers l'espace client
+            return redirect()->route('client.dashboard');
         }
 
         // 3. Si échec, retourner avec une erreur

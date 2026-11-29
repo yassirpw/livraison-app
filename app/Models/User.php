@@ -23,6 +23,12 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'telephone',
+        'adresse',
+        'ville',
+        'cin',
+        'cin_photo',
+        'role',
     ];
 
     /**

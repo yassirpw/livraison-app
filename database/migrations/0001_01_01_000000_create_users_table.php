@@ -17,6 +17,14 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+        
+            $table->string('role')->default('client');
+            $table->string('telephone')->nullable();
+            $table->string('adresse')->nullable();
+            $table->string('ville')->nullable();
+            $table->string('cin')->nullable();
+            $table->string('cin_photo')->nullable(); // Pour stocker le chemin de l'imageD
+        
             $table->rememberToken();
             $table->timestamps();
         });
