@@ -723,10 +723,12 @@ class AdminController extends Controller
 
         return view('admin.missions', compact('missions'));
     }
-        // --- AFFECTATION DES COLIS AUX LIVREURS ---
-    public function affectations()
+       public function affectations()
     {
-        // Colis qui n'ont pas encore de mission active (pas dans affectations)
+        // Colis à affecter : 
+        // 1. Ceux qui sont créés/à ramasser et n'ont pas encore de mission de ramassage
+        // 2. Ceux qui sont ramassés et n'ont pas encore de mission de distribution
+        // 3. Ceux qui sont à l'agence d'arrivée et n'ont pas encore de mission de distribution
         $colis = DB::select("
             SELECT l.id, l.tracking_number, l.recipient_name, l.delivery_address,
                    vd.nom AS ville_depart, va.nom AS ville_arrivee,
@@ -734,7 +736,14 @@ class AdminController extends Controller
             FROM livraisons l
             LEFT JOIN villes vd ON vd.id = l.sender_city_id
             LEFT JOIN villes va ON va.id = l.delivery_city_id
-            WHERE l.id NOT IN (SELECT livraison_id FROM affectations)
+            WHERE
+                (l.status IN ('cree', 'a_ramasser') AND NOT EXISTS (
+                    SELECT 1 FROM affectations a WHERE a.livraison_id = l.id AND a.type_mission = 'ramassage'
+                ))
+                OR
+                (l.status IN ('ramasse', 'recu_agence_depart', 'en_transit', 'recu_agence_arrivee') AND NOT EXISTS (
+                    SELECT 1 FROM affectations a WHERE a.livraison_id = l.id AND a.type_mission = 'distribution'
+                ))
             ORDER BY l.id DESC
         ");
 
@@ -750,7 +759,7 @@ class AdminController extends Controller
         return view('admin.affectations', compact('colis', 'livreurs'));
     }
 
-    public function affecter(Request $request)
+        public function affecter(Request $request)
     {
         $request->validate([
             'livraison_id' => 'required|exists:livraisons,id',
@@ -758,16 +767,30 @@ class AdminController extends Controller
             'type_mission' => 'required|in:ramassage,distribution',
         ]);
 
-        DB::table('affectations')->insert([
-            'livraison_id' => $request->livraison_id,
-            'livreur_id' => $request->livreur_id,
-            'assigned_by_user_id' => Auth::id(),
-            'type_mission' => $request->type_mission,
-            'statut' => 'en_attente',
-            'assigned_at' => now(),
-            'created_at' => now(),
-        ]);
+        DB::beginTransaction();
+        try {
+            DB::table('affectations')->insert([
+                'livraison_id' => $request->livraison_id,
+                'livreur_id' => $request->livreur_id,
+                'assigned_by_user_id' => Auth::id(),
+                'type_mission' => $request->type_mission,
+                'statut' => 'en_attente',
+                'assigned_at' => now(),
+                'created_at' => now(),
+            ]);
 
-        return redirect('/admin/affectations')->with('success', 'Mission affectée avec succès !');
+            // Mettre à jour le statut du colis
+            if ($request->type_mission === 'ramassage') {
+                DB::table('livraisons')->where('id', $request->livraison_id)->update(['status' => 'a_ramasser']);
+            } else {
+                DB::table('livraisons')->where('id', $request->livraison_id)->update(['status' => 'en_cours_livraison']);
+            }
+
+            DB::commit();
+            return redirect('/admin/affectations')->with('success', 'Mission affectée avec succès !');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Erreur lors de l\'affectation.');
+        }
     }
 }

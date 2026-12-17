@@ -30,6 +30,7 @@ button { padding: 14px 22px; background: #142b45; color: white; border: 0; borde
     <p>Création d'une nouvelle commande</p>
 </header>
 <main>
+    <a href="/client/dashboard" style="display:inline-block; margin-bottom:20px; color:#142b45; text-decoration:none; font-weight:bold;">← Retour au tableau de bord</a>
 @if($successInfo)
     <div class="message success">
         <h2>Livraison créée avec succès !</h2>

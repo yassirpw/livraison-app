@@ -6,6 +6,7 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LivreurController;
 use App\Http\Controllers\EmployeController;
+use App\Http\Controllers\NotificationController;
 
 // Routes publiques
 Route::get('/', [PublicController::class, 'accueil']);
@@ -82,4 +83,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/employe/dashboard', [EmployeController::class, 'dashboard'])->name('employe.dashboard');
     Route::post('/employe/action', [EmployeController::class, 'action'])->name('employe.action');
+   
+    // Notifications
+Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+Route::post('/notifications/{id}/lire', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+Route::post('/notifications/tout-lire', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
     });

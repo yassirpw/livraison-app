@@ -11,6 +11,8 @@ th, td { padding: 12px; border: 1px solid #ddd; text-align: left; font-size: 14p
 th { background: #314b6d; color: white; }
 select, button { padding: 8px; }
 button { background: #142b45; color: white; border: none; border-radius: 4px; cursor: pointer; }
+select { border-radius: 4px; border: 1px solid #ccc; }
+.message { padding: 12px; border-radius: 6px; margin-bottom: 15px; background: #e2f7e9; color: #18743b; }
 </style>
 </head>
 <body>
@@ -20,7 +22,7 @@ button { background: #142b45; color: white; border: none; border-radius: 4px; cu
 </header>
 
 @if(session('success'))
-    <p style="color: green;">{{ session('success') }}</p>
+    <div class="message">{{ session('success') }}</div>
 @endif
 
 <h2>Colis en attente d'affectation</h2>
@@ -29,6 +31,7 @@ button { background: #142b45; color: white; border: none; border-radius: 4px; cu
         <th>N° Suivi</th>
         <th>Destinataire</th>
         <th>Départ → Arrivée</th>
+        <th>Statut</th>
         <th>Type de mission</th>
         <th>Livreur</th>
         <th>Action</th>
@@ -38,13 +41,17 @@ button { background: #142b45; color: white; border: none; border-radius: 4px; cu
             <td>{{ $c->tracking_number }}</td>
             <td>{{ $c->recipient_name }}</td>
             <td>{{ $c->ville_depart }} → {{ $c->ville_arrivee }}</td>
+            <td>{{ $c->status }}</td>
             <td colspan="3">
                 <form method="POST" action="/admin/affectations" style="display:flex; gap:10px;">
                     @csrf
                     <input type="hidden" name="livraison_id" value="{{ $c->id }}">
                     <select name="type_mission" required>
-                        <option value="ramassage">Ramassage</option>
-                        <option value="distribution">Distribution</option>
+                        @if(in_array($c->status, ['cree','a_ramasser']))
+                            <option value="ramassage">Ramassage</option>
+                        @else
+                            <option value="distribution">Distribution</option>
+                        @endif
                     </select>
                     <select name="livreur_id" required>
                         <option value="">Choisir un livreur</option>
@@ -57,7 +64,7 @@ button { background: #142b45; color: white; border: none; border-radius: 4px; cu
             </td>
         </tr>
     @empty
-        <tr><td colspan="6">Aucun colis en attente d'affectation.</td></tr>
+        <tr><td colspan="7">Aucun colis en attente d'affectation.</td></tr>
     @endforelse
 </table>
 </body>

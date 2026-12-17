@@ -98,6 +98,7 @@ td { color:#46566a; }
         <a href="/client/nouvelle-reclamation" class="nav-item"><span class="nav-icon">☷</span>Réclamation</a>
         <a href="/deconnexion" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="nav-item"><span class="nav-icon">⎋</span>Déconnexion</a>
         <form id="logout-form" action="/deconnexion" method="POST" style="display:none;">@csrf</form>
+        <a href="/notifications" class="nav-item"><span class="nav-icon">♢</span>Notifications</a>
     </nav>
     <div class="sidebar-foot">NEXA · Espace client<br>Suivez vos envois en toute simplicité.</div>
 </aside>

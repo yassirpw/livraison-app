@@ -94,6 +94,7 @@ td { color:#46566a; }
     <div class="nav-title">MON AGENCE</div>
     <nav>
         <a href="/employe/dashboard" class="nav-item active"><span class="nav-icon">▦</span>Tableau de bord</a>
+        <a href="/notifications" class="nav-item"><span class="nav-icon">♢</span>Notifications</a>
     </nav>
     <div class="sidebar-foot">
         NEXA · Espace Employé<br>

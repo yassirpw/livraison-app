@@ -119,6 +119,12 @@ td { color: #46566a; }
         <div class="top-actions">
             <div class="period-pill">◷ &nbsp; Statistiques globales</div>
             <div class="admin-pill">Administrateur : <strong>{{ Auth::user()->name }}</strong></div>
+        <form action="/deconnexion" method="POST" style="display:inline;">
+    @csrf
+    <button type="submit" style="background:#e53e3e; color:white; border:none; border-radius:8px; padding:10px 14px; font-size:12px; cursor:pointer;">
+        Déconnexion
+    </button>
+</form>
         </div>
     </header>
 

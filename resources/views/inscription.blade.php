@@ -1,105 +1,68 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXA | Devenir client</title>
-    <!-- Lien vers le CSS (on utilisera un fichier style.css ou le CSS intégré) -->
-    <!-- <link rel="stylesheet" href="{{ asset('css/style.css') }}"> -->
-    <link rel="stylesheet" href="{{ asset('css/inscription.css') }}">
-    <style>
-    .container {
-        background-color: white; /* Force un fond blanc */
-        color: black; /* Force le texte en noir */
-        padding: 20px;
-        margin: 50px auto;
-        max-width: 500px;
-        border-radius: 10px;
-    }
+<meta charset="UTF-8">
+<title>Inscription - NEXA</title>
+<style>
+body { font-family: Arial; background: #f4f6fa; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+.form-box { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 420px; max-width: 90%; }
+h2 { color: #142b45; text-align: center; }
+label { display: block; margin-top: 12px; font-weight: bold; font-size: 14px; }
+input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #d8dee7; border-radius: 6px; box-sizing: border-box; }
+button { width: 100%; margin-top: 20px; padding: 12px; background: #142b45; color: white; border: 0; border-radius: 6px; cursor: pointer; font-size: 15px; }
+.error { color: #b42323; background: #ffe5e5; padding: 10px; border-radius: 6px; margin-bottom: 10px; font-size: 13px; }
+.links { text-align: center; margin-top: 15px; font-size: 14px; }
+.links a { color: #3182ce; text-decoration: none; }
 </style>
 </head>
-
 <body>
+<div class="form-box">
+    <h2>Devenir client NEXA</h2>
 
-    <div class="container">
+    @if($errors->any())
+        <div class="error">
+            <ul>@foreach($errors->all() as $err)<li>{{ $err }}</li>@endforeach</ul>
+        </div>
+    @endif
 
-        <div class="logo">NEXA</div>
+    <form action="/inscription" method="POST">
+        @csrf
+        <label>Nom complet *</label>
+        <input type="text" name="name" required value="{{ old('name') }}">
 
-        <h1>Devenir client</h1>
-        <p class="subtitle">Créez votre compte et profitez de nos services</p>
+        <label>Email *</label>
+        <input type="email" name="email" required value="{{ old('email') }}">
 
-        <!-- Affichage des erreurs -->
-        @if ($errors->any())
-            <div style="color: red; margin-bottom: 15px; background: #fff5f5; padding: 10px; border-radius: 5px;">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        <label>Téléphone</label>
+        <input type="text" name="phone" value="{{ old('phone') }}">
 
-        <form action="/inscription" method="POST" enctype="multipart/form-data">
-            @csrf <!-- TRÈS IMPORTANT POUR LARAVEL -->
+        <label>Mot de passe * (min 10 caractères)</label>
+        <input type="password" name="password" minlength="10" required>
 
-            <div class="form-group">
-                <label>Nom complet</label>
-                <!-- On change name="nom" en name="name" pour Laravel -->
-                <input type="text" name="name" placeholder="Votre nom complet" required>
-            </div>
+        <label>Confirmer le mot de passe *</label>
+        <input type="password" name="password_confirmation" minlength="10" required>
 
-            <div class="form-group">
-                <label>Adresse e-mail</label>
-                <input type="email" name="email" placeholder="exemple@gmail.com" required>
-            </div>
+        <label>Adresse</label>
+        <input type="text" name="adresse" value="{{ old('adresse') }}">
 
-            <div class="form-group">
-                <label>Numéro de téléphone</label>
-                <input type="tel" name="telephone" value="+212" placeholder="+212 XXXXXXXXX" required>
-            </div>
+        <label>Ville</label>
+        <select name="ville_id">
+            <option value="">Choisir une ville</option>
+            @php
+                $villes = \Illuminate\Support\Facades\DB::table('villes')->where('statut','active')->orderBy('nom')->get();
+            @endphp
+            @foreach($villes as $v)
+                <option value="{{ $v->id }}" {{ old('ville_id') == $v->id ? 'selected' : '' }}>{{ $v->nom }}</option>
+            @endforeach
+        </select>
 
-            <div class="form-group">
-                <label>Adresse</label>
-                <input type="text" name="adresse" placeholder="Votre adresse" required>
-            </div>
+        <button type="submit">Créer mon compte</button>
+    </form>
 
-            <div class="form-group">
-                <label>Ville</label>
-                <input type="text" name="ville" placeholder="Votre ville" required>
-            </div>
-
-            <div class="form-group">
-                <label>Numéro de la carte nationale (CIN)</label>
-                <input type="text" name="cin" placeholder="Exemple : AB123456" required>
-            </div>
-
-            <div class="form-group">
-                <label>Photo de la carte nationale</label>
-                <input type="file" name="cin_photo" accept="image/png, image/jpeg" required>
-                <small>Formats acceptés : JPG, PNG</small>
-            </div>
-
-            <div class="form-group">
-                <label>Mot de passe</label>
-                <input type="password" name="password" placeholder="Créer un mot de passe" required>
-            </div>
-
-            <div class="form-group">
-                <label>Confirmer le mot de passe</label>
-                <!-- Le champ de confirmation doit s'appeler "password_confirmation" pour Laravel -->
-                <input type="password" name="password_confirmation" placeholder="Confirmer le mot de passe" required>
-            </div>
-
-            <button type="submit">Créer mon compte</button>
-
-        </form>
-
-        <p class="footer">
-            Vous avez déjà un compte ?
-            <a href="/connexion">Se connecter</a> <!-- On change client.php en /connexion -->
-        </p>
-
+    <div class="links">
+        Déjà client ? <a href="/connexion">Se connecter</a><br>
+        <a href="/" style="color:#777;">← Retour à l'accueil</a>
     </div>
-
+</div>
 </body>
 </html>

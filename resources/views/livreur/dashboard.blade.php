@@ -36,6 +36,7 @@ button:hover { background: #25466a; }
         @csrf
         <button type="submit" style="background:none; border:none; color:white; text-decoration:underline; padding:0; cursor:pointer; margin-top:12px; font-size:13px;">Se déconnecter</button>
     </form>
+    <a href="/notifications" class="logout">🔔 Mes notifications</a>
 </header>
 <main>
 @if($message !== '')
@@ -71,21 +72,21 @@ button:hover { background: #25466a; }
         <p>Date d'affectation : {{ $m->assigned_at }}</p>
 
         @if($m->statut === 'en_attente')
-            <form method="POST" action="/livreurs/action">
+            <form method="POST" action="/livreur/action">
                 @csrf
                 <input type="hidden" name="affectation_id" value="{{ $m->id }}">
                 <input type="hidden" name="action" value="accepter">
                 <button type="submit">Accepter la mission</button>
             </form>
         @elseif($m->statut === 'acceptee')
-            <form method="POST" action="/livreurs/action">
+            <form method="POST" action="/livreur/action">
                 @csrf
                 <input type="hidden" name="affectation_id" value="{{ $m->id }}">
                 <input type="hidden" name="action" value="demarrer">
                 <button type="submit">Démarrer la mission</button>
             </form>
         @elseif($m->statut === 'en_cours')
-            <form method="POST" action="/livreurs/action" onsubmit="return confirm('Confirmer la fin de cette mission ?');">
+            <form method="POST" action="/livreur/action" onsubmit="return confirm('Confirmer la fin de cette mission ?');">
                 @csrf
                 <input type="hidden" name="affectation_id" value="{{ $m->id }}">
                 <input type="hidden" name="action" value="terminer">

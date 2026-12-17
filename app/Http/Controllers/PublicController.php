@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class PublicController extends Controller
 {
@@ -24,87 +25,101 @@ class PublicController extends Controller
         return view('connexion');
     }
 
-    // Méthode pour traiter l'inscription
+    // --- INSCRIPTION ---
     public function store(Request $request)
-{
-    // 1. Validation
-    $request->validate([
-        'name' => 'required|string|max:255',
-        'email' => 'required|string|email|max:255|unique:users',
-        'telephone' => 'required|string|max:20',
-        'adresse' => 'required|string|max:255',
-        'ville' => 'required|string|max:255',
-        'cin' => 'required|string|max:20',
-        'cin_photo' => 'required|image|mimes:jpeg,png,jpg|max:2048', // Validation de l'image
-        'password' => 'required|string|min:8|confirmed', // 'confirmed' vérifie password_confirmation
-    ]);
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email',
+            'phone' => 'nullable|string|max:30',
+            'password' => 'required|string|min:10|confirmed',
+            'adresse' => 'nullable|string|max:255',
+            'ville_id' => 'nullable|exists:villes,id',
+        ]);
 
-    // 2. Gérer l'upload de l'image
-    $photoPath = null;
-    if ($request->hasFile('cin_photo')) {
-        // Enregistre l'image dans le dossier storage/app/public/cin
-        $photoPath = $request->file('cin_photo')->store('cin', 'public');
+        DB::beginTransaction();
+        try {
+            $userId = DB::table('users')->insertGetId([
+                'name' => $request->name,
+                'email' => strtolower($request->email),
+                'phone' => $request->phone,
+                'password' => Hash::make($request->password),
+                'role' => 'client',
+                'is_active' => 1,
+                'created_at' => now(),
+            ]);
+
+            DB::table('clients')->insert([
+                'user_id' => $userId,
+                'type_client' => 'particulier',
+                'adresse' => $request->adresse,
+                'ville_id' => $request->ville_id ?: null,
+                'created_at' => now(),
+            ]);
+
+            DB::commit();
+
+            $user = \App\Models\User::find($userId);
+            Auth::login($user);
+
+            return redirect('/client/dashboard')->with('success', 'Compte créé avec succès !');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withInput()->withErrors(['error' => 'Erreur lors de l\'inscription.']);
+        }
     }
 
-    // 3. Créer l'utilisateur
-    $user = User::create([
-        'name' => $request->name,
-        'email' => $request->email,
-        'telephone' => $request->telephone,
-        'adresse' => $request->adresse,
-        'ville' => $request->ville,
-        'cin' => $request->cin,
-        'cin_photo' => $photoPath,
-        'password' => Hash::make($request->password),
-        'role' => 'client',
-    ]);
-
-    // 4. Connexion et redirection
-    Auth::login($user);
-    return redirect('/')->with('success', 'Compte créé avec succès !');
-}
-
-    // Méthode pour traiter la connexion 
+    // --- CONNEXION CLIENT ---
     public function login(Request $request)
     {
-        // 1. Valider les champs
         $credentials = $request->validate([
             'email' => 'required|email',
             'password' => 'required',
         ]);
 
-        // 2. Tenter de connecter l'utilisateur
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            // Si c'est un admin, on le redirige vers l'espace admin (plus tard)
-            // Sinon, on le redirige vers l'espace client
-            return redirect()->route('client.dashboard');
+
+            if (Auth::user()->role === 'client') {
+                return redirect('/client/dashboard');
+            }
+
+            Auth::logout();
+            return back()->withErrors(['email' => 'Vous n\'avez pas les droits client.']);
         }
 
-        // 3. Si échec, retourner avec une erreur
-        return back()->withErrors([
-            'email' => 'Les identifiants ne correspondent pas.',
-        ]);
+        return back()->withErrors(['email' => 'Les identifiants ne correspondent pas.']);
     }
 
-    // Méthode pour la déconnexion
+    // --- DÉCONNEXION ---
     public function logout(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        
+
         return redirect('/')->with('success', 'Vous êtes déconnecté.');
     }
-    
-    //Méthode pour le suivi de colis
-       public function suivi(Request $request)
-    {
-        $numero = $request->input('numero');
-        
-        // On cherche le colis dans la base de données grâce à son numéro de suivi
-        $colis = \App\Models\Colis::where('numero_suivi', $numero)->first();
 
-        return view('suivi', ['numero' => $numero, 'colis' => $colis]);
+    // --- SUIVI PUBLIC ---
+    public function suivi(Request $request)
+    {
+        $numero = trim($request->input('numero', ''));
+        $colis = null;
+
+        if ($numero !== '') {
+            $colis = DB::selectOne("
+                SELECT l.tracking_number, l.status, l.recipient_name, l.delivery_address,
+                       l.weight, l.shipping_cost, l.created_at,
+                       vd.nom AS ville_depart, va.nom AS ville_arrivee
+                FROM livraisons l
+                LEFT JOIN villes vd ON vd.id = l.sender_city_id
+                LEFT JOIN villes va ON va.id = l.delivery_city_id
+                WHERE l.tracking_number = ?
+                LIMIT 1
+            ", [$numero]);
+        }
+
+        return view('suivi', compact('numero', 'colis'));
     }
 }
